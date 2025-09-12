@@ -1,62 +1,34 @@
 # Environment variables
 .env
-.env.local
-.env.production
 
-# Python
+# Python cache and compiled files
 __pycache__/
-*.py[cod]
-*$py.class
-*.so
+*.pyc
+*.pyo
+*.pyd
 .Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-pip-wheel-metadata/
-share/python-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-MANIFEST
 
-# Virtual Environment
+# Virtual environments
 venv/
 .venv/
 env/
 ENV/
 
-# Jupyter Notebook
+# Jupyter Notebook checkpoints
 .ipynb_checkpoints/
 
-# IDEs
+# Build and distribution
+build/
+dist/
+*.egg-info/
+
+# IDE files
 .vscode/
 .idea/
-*.swp
-*.swo
-*~
 
-# OS
+# OS files
 .DS_Store
 Thumbs.db
-
-# Data files (uncomment if you don't want to track large data files)
-# *.csv
-# *.xlsx
-# *.json
-
-# Model files (uncomment if models are too large)
-# *.joblib
-# *.pkl
-# *.h5
 
 # Logs
 *.log
