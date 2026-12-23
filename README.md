@@ -1,5 +1,5 @@
 # Weather Sales Analysis - Business Case
-**Data Engineer Intern at Carbonethics**
+**Educational Data Engineering Case Study**
 
 ## 📋 Project Overview
 This project analyzes the relationship between weather patterns and sales data using machine learning techniques. The analysis combines historical sales data with real-time weather data from the OpenWeather API to build predictive models for sales forecasting.
@@ -58,7 +58,7 @@ pip install pandas numpy scikit-learn requests tqdm joblib
 4. Run all cells sequentially
 
 ## 📊 Data Sources
-- **Sales Data**: Historical sales records for PT ABC (2024)
+- **Sales Data**: Synthetic sales records for the fictional PT ABC (2024), created for an educational case study; not confidential company data.
 - **Weather Data**: OpenWeather API (Jakarta coordinates: -6.2088, 106.8456)
 
 ## 🔍 Key Features
