@@ -1,95 +1,102 @@
-# Weather Sales Analysis - Business Case
-**Educational Data Engineering Case Study**
+# Weather & Daily Sales
 
-## 📋 Project Overview
-This project analyzes the relationship between weather patterns and sales data using machine learning techniques. The analysis combines historical sales data with real-time weather data from the OpenWeather API to build predictive models for sales forecasting.
+**Jakarta, 2024 · A data engineering and regression case study**
 
-**Location**: Jakarta, Indonesia  
-**Time Period**: 2024 (January - December)  
-**Model**: Random Forest Regressor  
+Can weather and calendar features explain variations in daily sales? This project joins a synthetic sales dataset with historical weather observations, builds a BI-ready table and evaluates a Random Forest model. Created by Clavino Ourizqi Rachmadi for the CarbonEthics Data Engineer internship assessment.
 
-## 🎯 Business Objectives
-- Understand the correlation between weather conditions and sales performance
-- Build a predictive model to forecast sales based on weather patterns
-- Provide actionable insights for business planning and inventory management
-- Demonstrate data engineering and machine learning capabilities
+> Sales records represent the fictional PT ABC, not confidential operational data or actual company revenue. This is an educational experiment, not a validated demand forecast.
 
-## 🛠️ Technology Stack
-- **Python 3.x** - Main programming language
-- **Pandas** - Data manipulation and analysis
-- **Scikit-learn** - Machine learning algorithms
-- **OpenWeather API** - Weather data source
-- **Jupyter Notebook** - Interactive development environment
-- **Git** - Version control
+[Open the analysis notebook](weather_sales_analysis.ipynb) · [View the Python pipeline](weather_sales_2024.py) · [Explore the merged CSV](data/sales_weather_daily_for_looker.csv) · [Portfolio case study](https://clavinorach.vercel.app/projects/weather-sales-correlation-jakarta) · [Original Looker Studio report](https://datastudio.google.com/reporting/e5656563-3f02-457f-a250-3c76651415ba) (access depends on sharing)
 
-## 📁 Project Structure
-```
-weather-analysis-business-case/
-├── README.md
-├── .gitignore
-├── weather_sales_analysis.ipynb          # Main analysis notebook
-├── weather_sales_2024_MINIMAL.py         # Minimal Python script version
-└── data/                                  # Data folder
-    ├── sales_pt_abc_2024.csv             # Original sales data
-    ├── sales_clean_2024.csv              # Cleaned sales data
-    ├── jakarta_weather_2024_daily.csv    # Weather data (generated)
-    ├── sales_weather_daily_for_looker.csv # Merged dataset for analysis
-    └── rf_sales_weather_model.joblib     # Trained model (generated)
+## Data pipeline
+
+```mermaid
+flowchart LR
+    A["Clean synthetic sales CSV"] --> C["Join by date"]
+    B["Cached OpenWeather records"] --> C
+    P["OpenWeather API (optional refresh)"] --> B
+    C --> D["Clean, impute, calendar features"]
+    D --> E["BI-ready daily CSV"]
+    D --> F["One-hot encode weather"]
+    F --> G["Random 80/20 split"]
+    G --> H["Random Forest, 200 trees"]
+    H --> I["Evaluation + joblib model"]
 ```
 
-## 🚀 Getting Started
+The notebook's saved run processed 366 daily records across January–December 2024, with 12 columns in the merged dataset. The pipeline derives day of week, weekend, month and precipitation indicators; weather categories are one-hot encoded for training. It caches weather data, retries temporary HTTP failures and exports data for Looker Studio or other BI tools.
 
-### Prerequisites
+## Monthly patterns
+
+The chart uses monthly average synthetic sales and temperature from the committed 366-row CSV, each indexed to its full-year daily average (100). Sales is the first line; temperature is the second. Both series are normalized for visual comparison only.
+
+```mermaid
+xychart-beta
+    title "Monthly averages (2024 mean = 100)"
+    x-axis [Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec]
+    y-axis "Index" 95 --> 105
+    line [101.8, 99.3, 96.5, 101.6, 99.9, 103.1, 99.0, 100.4, 98.4, 101.7, 99.0, 99.4]
+    line [98.3, 98.6, 98.0, 99.3, 102.5, 99.2, 99.9, 100.7, 100.9, 103.7, 99.3, 99.4]
+```
+
+## What the experiment found
+
+| Metric | Saved notebook result |
+| --- | ---: |
+| RMSE | 93.49 |
+| MAE | 79.34 |
+| R² | −0.257 |
+
+These are the values recorded in the notebook's output, not a newly run benchmark. A negative R² means the model underperformed a constant test-set mean benchmark. Therefore the results do **not** establish useful forecasting accuracy; they demonstrate the end-to-end pipeline and highlight where further modeling is needed.
+
+**Leading features** from the same saved run (Random Forest impurity-based importance, rounded):
+
+| Feature | Share of feature importance |
+| --- | --- |
+| Month | `████████████████████` 19.82% |
+| Precipitation (mm) | `███████████████` 15.03% |
+| Day of week | `██████████████` 13.68% |
+| Minimum temperature | `██████████████` 13.60% |
+| Maximum temperature | `█████████████` 12.95% |
+| Mean temperature | `█████████████` 12.65% |
+
+Importance is not evidence of causation. Before operational use, add a chronological holdout, compare against a naive baseline, move preprocessing within the training split, and test on representative data. The notebook's existing random split is not a forward-looking forecast evaluation.
+
+## Reproduce the analysis
+
+Python 3.11 or 3.12 recommended. The notebook uses the older `mean_squared_error(..., squared=False)` API, so install a compatible scikit-learn version.
+
 ```bash
-pip install pandas numpy scikit-learn requests tqdm joblib
+git clone https://github.com/clavinorach/weather_sales_analysis.git
+cd weather_sales_analysis
+python -m venv .venv
+# Activate the virtual environment for your OS.
+python -m pip install pandas numpy "scikit-learn>=1.4,<1.6" requests tqdm joblib jupyter
+jupyter notebook weather_sales_analysis.ipynb
 ```
 
-### Environment Setup
-1. Get an API key from [OpenWeather](https://openweathermap.org/api)
-2. Set environment variable:
-   ```bash
-   export OPENWEATHER_API_KEY="your_api_key_here"
-   ```
+The supplied weather CSV already contains 366 rows and satisfies the script's cache check; no API key should be needed to run against the committed data. Refreshing the weather data instead requires your own [OpenWeather API](https://openweathermap.org/api) credentials and historical API access. Set `OPENWEATHER_API_KEY` in your environment, not in source code. Historical requests sample the configured timestamp per date, so these records should not be treated as an independently validated full-day weather aggregate.
 
-### Running the Analysis
-1. Clone this repository
-2. Install required dependencies
-3. Open `weather_sales_analysis.ipynb` in Jupyter Notebook
-4. Run all cells sequentially
+For the standalone script, run from the data directory because it uses working-directory-relative filenames:
 
-## 📊 Data Sources
-- **Sales Data**: Synthetic sales records for the fictional PT ABC (2024), created for an educational case study; not confidential company data.
-- **Weather Data**: OpenWeather API (Jakarta coordinates: -6.2088, 106.8456)
+```bash
+cd data
+python ../weather_sales_2024.py
+```
 
-## 🔍 Key Features
-- **Data Collection**: Automated weather data fetching with retry logic
-- **Feature Engineering**: Temporal features, weather categorization, precipitation indicators
-- **Machine Learning**: Random Forest regression with feature importance analysis
-- **Performance Metrics**: RMSE, MAE, R² score evaluation
-- **Data Export**: Looker-ready dataset generation
+The notebook and script regenerate the merged CSV and model artifact; use a separate working copy if you want to retain the committed outputs. Prefer retraining to loading serialized models across incompatible scikit-learn versions.
 
-## 📈 Model Performance
-The Random Forest model provides:
-- **Feature Importance Analysis**: Identifies key weather factors affecting sales
-- **Sales Prediction**: Forecasts based on weather conditions and temporal patterns
-- **Business Insights**: Actionable recommendations for inventory and marketing
+## Files and tools
 
-## 🎯 Business Value
-- **Sales Forecasting**: Predict sales performance based on weather forecasts
-- **Inventory Optimization**: Adjust stock levels based on weather-driven demand patterns
-- **Marketing Strategy**: Time promotions and campaigns with weather conditions
-- **Risk Management**: Identify weather-related sales risks and opportunities
+| Path | Purpose |
+| --- | --- |
+| [weather_sales_analysis.ipynb](weather_sales_analysis.ipynb) | Data exploration, integration and recorded evaluation |
+| [weather_sales_2024.py](weather_sales_2024.py) | Standalone processing and training script |
+| [data/sales_pt_abc_2024.csv](data/sales_pt_abc_2024.csv) | Original synthetic case-study sales |
+| [data/sales_clean_2024.csv](data/sales_clean_2024.csv) | Cleaned sales |
+| [data/jakarta_weather_2024_daily.csv](data/jakarta_weather_2024_daily.csv) | Cached weather observations |
+| [data/sales_weather_daily_for_looker.csv](data/sales_weather_daily_for_looker.csv) | BI-ready data |
+| [data/rf_sales_weather_model.joblib](data/rf_sales_weather_model.joblib) | Saved estimator |
 
-## 👨‍💻 Author
-**Business Case Project**  
-Clavino Ourizqi Rachmadi
-Data Engineer Intern Position - Carbonethics
+Python · Pandas · NumPy · scikit-learn · Requests · Jupyter · Joblib
 
-## 📄 License
-This project is created for educational and assessment purposes as part of the Data Engineer Intern application process at Carbonethics.
-
-## 🔗 Additional Notes
-- Weather data is cached locally to minimize API calls
-- Model is saved as `.joblib` for future predictions
-- All data preprocessing steps are documented in the notebook
-- Code includes comprehensive error handling and validation
+The notebook contains saved tables and printed model results rather than a dashboard screenshot. This repository is provided for educational and assessment purposes.
