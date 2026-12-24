@@ -10,18 +10,7 @@ Can weather and calendar features explain variations in daily sales? This projec
 
 ## Data pipeline
 
-```mermaid
-flowchart LR
-    A["Clean synthetic sales CSV"] --> C["Join by date"]
-    B["Cached OpenWeather records"] --> C
-    P["OpenWeather API (optional refresh)"] --> B
-    C --> D["Clean, impute, calendar features"]
-    D --> E["BI-ready daily CSV"]
-    D --> F["One-hot encode weather"]
-    F --> G["Random 80/20 split"]
-    G --> H["Random Forest, 200 trees"]
-    H --> I["Evaluation + joblib model"]
-```
+![Data ingestion, feature engineering, BI export and evaluation pipeline](docs/pipeline.svg)
 
 The notebook's saved run processed 366 daily records across January–December 2024, with 12 columns in the merged dataset. The pipeline derives day of week, weekend, month and precipitation indicators; weather categories are one-hot encoded for training. It caches weather data, retries temporary HTTP failures and exports data for Looker Studio or other BI tools.
 
@@ -29,14 +18,7 @@ The notebook's saved run processed 366 daily records across January–December 2
 
 The chart uses monthly average synthetic sales and temperature from the committed 366-row CSV, each indexed to its full-year daily average (100). Sales is the first line; temperature is the second. Both series are normalized for visual comparison only.
 
-```mermaid
-xychart-beta
-    title "Monthly averages (2024 mean = 100)"
-    x-axis [Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec]
-    y-axis "Index" 95 --> 105
-    line [101.8, 99.3, 96.5, 101.6, 99.9, 103.1, 99.0, 100.4, 98.4, 101.7, 99.0, 99.4]
-    line [98.3, 98.6, 98.0, 99.3, 102.5, 99.2, 99.9, 100.7, 100.9, 103.7, 99.3, 99.4]
-```
+![Indexed monthly synthetic sales and temperature, computed from all 366 committed observations](docs/monthly-patterns.png)
 
 ## What the experiment found
 
@@ -50,14 +32,16 @@ These are the values recorded in the notebook's output, not a newly run benchmar
 
 **Leading features** from the same saved run (Random Forest impurity-based importance, rounded):
 
+![Six leading features from the committed notebook, not a newly run model](docs/feature-importance.png)
+
 | Feature | Share of feature importance |
 | --- | --- |
-| Month | `████████████████████` 19.82% |
-| Precipitation (mm) | `███████████████` 15.03% |
-| Day of week | `██████████████` 13.68% |
-| Minimum temperature | `██████████████` 13.60% |
-| Maximum temperature | `█████████████` 12.95% |
-| Mean temperature | `█████████████` 12.65% |
+| Month | 19.82% |
+| Precipitation (mm) | 15.03% |
+| Day of week | 13.68% |
+| Minimum temperature | 13.60% |
+| Maximum temperature | 12.95% |
+| Mean temperature | 12.65% |
 
 Importance is not evidence of causation. Before operational use, add a chronological holdout, compare against a naive baseline, move preprocessing within the training split, and test on representative data. The notebook's existing random split is not a forward-looking forecast evaluation.
 
